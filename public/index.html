@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Black Clover - Personajes</title>
+  <style>
+    body {
+      background-color: #121212;
+      color: white;
+      font-family: Arial, sans-serif;
+      padding: 20px;
+    }
+
+    h1 {
+      color: #ff4444;
+      text-align: center;
+    }
+
+    /* Caja del formulario */
+    .caja-form {
+      background-color: #1e1e1e;
+      border: 1px solid #444;
+      padding: 15px;
+      width: 400px;
+      margin: 0 auto 30px auto;
+    }
+
+    input, textarea {
+      width: 95%;
+      padding: 8px;
+      margin-bottom: 10px;
+    }
+
+    button {
+      background-color: #ff4444;
+      color: white;
+      border: none;
+      padding: 10px 15px;
+      cursor: pointer;
+    }
+
+    /* Cajas de los personajes */
+    .tarjeta {
+      background-color: #1e1e1e;
+      border: 1px solid #444;
+      padding: 15px;
+      width: 250px;
+      display: inline-block;
+      vertical-align: top;
+      margin: 10px;
+    }
+
+    .tarjeta img {
+      width: 100%;
+      height: 220px;
+    }
+
+    .etiqueta {
+      background-color: #333;
+      color: #ff6666;
+      padding: 4px 8px;
+      font-size: 12px;
+    }
+
+    a {
+      color: #ffaa44;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Black Clover - Grimorio API</h1>
+  <p style="text-align: center;">Lista de personajes, magia y comentarios</p>
+
+  <!-- Caja para agregar un personaje nuevo -->
+  <div class="caja-form">
+    <h3>Agregar personaje</h3>
+    <input type="text" id="titulo" placeholder="Nombre del personaje"><br>
+    <input type="text" id="etiqueta" placeholder="Orden o magia (ej: Toros Negros)"><br>
+    <input type="text" id="imagen" placeholder="Link de la imagen"><br>
+    <textarea id="descripcion" rows="3" placeholder="Escribí una descripción o comentario"></textarea><br>
+    <input type="text" id="referencia" placeholder="Link de referencia (opcional)"><br>
+    <button onclick="agregarItem()">Guardar</button>
+  </div>
+
+  <!-- Acá aparecen las cajas de los personajes -->
+  <div id="contenedor-cajas" style="text-align: center;"></div>
+
+  <script>
+    // Traer los datos de la API y armar las cajas
+    function cargarItems() {
+      fetch('/api/items')
+        .then(respuesta => respuesta.json())
+        .then(data => {
+          const contenedor = document.getElementById('contenedor-cajas');
+          contenedor.innerHTML = '';
+
+          for (let i = 0; i < data.resultados.length; i++) {
+            const item = data.resultados[i];
+
+            contenedor.innerHTML +=
+              '<div class="tarjeta">' +
+                '<img src="' + item.imagen + '">' +
+                '<p><span class="etiqueta">' + item.categoria + '</span></p>' +
+                '<h3>' + item.titulo + '</h3>' +
+                '<p>' + item.descripcion + '</p>' +
+                '<a href="' + item.referencias.url_info + '" target="_blank">Ver referencia</a>' +
+              '</div>';
+          }
+        });
+    }
+
+    // Enviar datos nuevos a la API
+    function agregarItem() {
+      const titulo = document.getElementById('titulo').value;
+      const categoria = document.getElementById('etiqueta').value;
+      const imagen = document.getElementById('imagen').value;
+      const descripcion = document.getElementById('descripcion').value;
+      const url_info = document.getElementById('referencia').value;
+
+      if (titulo === '' || imagen === '') {
+        alert('Poné al menos el nombre y la imagen');
+        return;
+      }
+
+      fetch('/api/items', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          titulo: titulo,
+          categoria: categoria,
+          imagen: imagen,
+          descripcion: descripcion,
+          referencias: { fuente: 'Wiki', url_info: url_info }
+        })
+      }).then(() => {
+        document.getElementById('titulo').value = '';
+        document.getElementById('etiqueta').value = '';
+        document.getElementById('imagen').value = '';
+        document.getElementById('descripcion').value = '';
+        document.getElementById('referencia').value = '';
+        cargarItems();
+      });
+    }
+
+    cargarItems();
+  </script>
+
+</body>
+</html>
